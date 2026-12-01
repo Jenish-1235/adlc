@@ -25,3 +25,4 @@ Append-only. Read the sections after your pinned version before moving the pin.
 - Python standard (`standards/python.md`). `policies/code.md` lists every standard.
 - `just doctor` checks for uv in projects with a `pyproject.toml`.
 - Each project's local services run as their own compose project, named after the project folder, so two projects' `just up` no longer share containers or data.
+- `nextjs` and `react-vite`: Vitest skips the `.adlc` link, so `just test` (and the pre-commit hook) no longer runs ADLC's own template tests and fails.
