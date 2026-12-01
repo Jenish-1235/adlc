@@ -15,6 +15,8 @@ Always denied in both tiers: reading secret values, decrypting, changing IAM or 
 
 `write-no-delete.json` allows 18 services and denies their `Delete*`, `Terminate*`, `Remove*`, `Deregister*`, `Release*`, `Purge*`, and `Purchase*` actions. A cross-service `*:Delete*` is rejected by IAM Access Analyzer, so the denies are written per service. `iam:PassRole` only works for roles under the path `/agent-sandbox/`, which a human creates.
 
+Deploy previews (`infra/modules/fargate-preview`) are created by the sandbox tier, which can't remove them. The host that runs the agents removes them with a third identity, never given to an agent: `preview-teardown.json` lets it stop and delete ECS services and delete security groups only when they carry the tag `caves:devbox` of that devbox and a `caves:preview` tag, security groups only in the agents' VPC, and delete images only in the repository tagged `caves:previews = images`. The policy reads the devbox and the VPC from the role's own tags (`caves:devbox`, `caves:vpc`), so the file is the same for every devbox. An agent can tag its own resources, but it never holds this role: the host removes only what its own preview state lists.
+
 ```sh
 aws iam attach-role-policy --role-name agent-read-only --policy-arn arn:aws:iam::aws:policy/job-function/ViewOnlyAccess
 aws iam put-role-policy --role-name agent-read-only --policy-name guardrails --policy-document file://iam/aws/read-only.json
