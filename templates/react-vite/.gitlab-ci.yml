@@ -5,6 +5,12 @@ stages:
   - push
   - sign
 
+# Pipelines run for merge requests and for main, like .github/workflows/ci.yml.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
 include:
   - local: .gitlab/ci.yml
   - local: .gitlab/ct.yml

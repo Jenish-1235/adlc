@@ -1,0 +1,52 @@
+# Runs the checks the pre-commit hook runs: just lint and just test.
+# .gitlab/ci.yml runs the same checks on GitLab. Change both together.
+# Terraform lint runs once deploy/terraform has .tf files: install terraform and tflint then.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  JUST_VERSION: 1.59.0
+  GOLANGCI_LINT_VERSION: 2.15.0
+  GO_ARCH_LINT_VERSION: 1.19.2
+  SQUAWK_VERSION: 2.73.0
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: extractions/setup-just@v4
+        with:
+          just-version: ${{ env.JUST_VERSION }}
+      - name: Install linters
+        run: |
+          curl -sSfL https://golangci-lint.run/install.sh | sh -s -- -b "$(go env GOPATH)/bin" "v$GOLANGCI_LINT_VERSION"
+          go install "github.com/fe3dback/go-arch-lint@v$GO_ARCH_LINT_VERSION"
+          curl -sSfL -o "$(go env GOPATH)/bin/squawk" "https://github.com/sbdchd/squawk/releases/download/v$SQUAWK_VERSION/squawk-linux-x64"
+          chmod +x "$(go env GOPATH)/bin/squawk"
+      - run: just setup
+      - run: just lint
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: extractions/setup-just@v4
+        with:
+          just-version: ${{ env.JUST_VERSION }}
+      - run: just setup
+      - run: just test

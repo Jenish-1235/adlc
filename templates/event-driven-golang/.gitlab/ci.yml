@@ -1,0 +1,32 @@
+# Runs the checks the pre-commit hook runs: just lint and just test.
+# .github/workflows/ci.yml runs the same checks on GitHub. Change both together.
+# Terraform lint runs once deploy/terraform has .tf files: install terraform and tflint then.
+# Full image, not slim: just setup needs git, and installing just needs curl.
+
+variables:
+  JUST_VERSION: "1.59.0"
+  GOLANGCI_LINT_VERSION: "2.15.0"
+  GO_ARCH_LINT_VERSION: "1.19.2"
+  SQUAWK_VERSION: "2.73.0"
+
+.go:
+  image: golang:1.27-trixie
+  before_script:
+    - curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --tag "$JUST_VERSION" --to /usr/local/bin
+    - just setup
+
+lint:
+  extends: .go
+  stage: lint-and-test
+  script:
+    - curl -sSfL https://golangci-lint.run/install.sh | sh -s -- -b "$(go env GOPATH)/bin" "v$GOLANGCI_LINT_VERSION"
+    - go install "github.com/fe3dback/go-arch-lint@v$GO_ARCH_LINT_VERSION"
+    - curl -sSfL -o "$(go env GOPATH)/bin/squawk" "https://github.com/sbdchd/squawk/releases/download/v$SQUAWK_VERSION/squawk-linux-x64"
+    - chmod +x "$(go env GOPATH)/bin/squawk"
+    - just lint
+
+test:
+  extends: .go
+  stage: lint-and-test
+  script:
+    - just test

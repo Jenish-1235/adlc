@@ -2,6 +2,7 @@
 
 Starting layouts for new projects. Each template is self-contained and ships:
 
+- CI for both code hosts: `.github/workflows/ci.yml` for GitHub Actions and `.gitlab-ci.yml` for GitLab CI. Both run `just lint` and `just test`, the same checks as the pre-commit hook.
 - the same GitLab CI stages, CODEOWNERS, and `deploy/` layout
 - a `justfile` with the standard recipes for its stack
 - a `README.md` and `CHANGELOG.md` in every package
