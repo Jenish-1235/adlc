@@ -11,9 +11,7 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
+# GitLab rejects an included file that has no jobs. When .gitlab/ct.yml, cd.yml,
+# qa.yml or loadtest.yml gets its first job, add it here.
 include:
   - local: .gitlab/ci.yml
-  - local: .gitlab/ct.yml
-  - local: .gitlab/cd.yml
-  - local: .gitlab/qa.yml
-  - local: .gitlab/loadtest.yml
