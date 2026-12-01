@@ -1,0 +1,46 @@
+# Runs the checks the pre-commit hook runs: just lint and just test.
+# .gitlab/ci.yml runs the same checks on GitLab. Change both together.
+# Terraform lint runs once deploy/terraform has .tf files: install terraform and tflint then.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  JUST_VERSION: 1.59.0
+  UV_VERSION: 0.13.9
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0  # setup-uv publishes no major tag
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - uses: extractions/setup-just@v4
+        with:
+          just-version: ${{ env.JUST_VERSION }}
+      - run: just setup
+      - run: just lint
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0  # setup-uv publishes no major tag
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - uses: extractions/setup-just@v4
+        with:
+          just-version: ${{ env.JUST_VERSION }}
+      - run: just setup
+      - run: just test

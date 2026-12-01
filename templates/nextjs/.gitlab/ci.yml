@@ -1,0 +1,26 @@
+# Runs the checks the pre-commit hook runs: just lint and just test.
+# .github/workflows/ci.yml runs the same checks on GitHub. Change both together.
+# Terraform lint runs once deploy/terraform has .tf files: install terraform and tflint then.
+# Full image, not slim: just setup needs git, and installing just needs curl.
+
+variables:
+  JUST_VERSION: "1.59.0"
+
+.node:
+  image: node:26-trixie
+  before_script:
+    - curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --tag "$JUST_VERSION" --to /usr/local/bin
+    - npm install --global "$(node -p "require('./package.json').packageManager")"
+    - just setup
+
+lint:
+  extends: .node
+  stage: lint-and-test
+  script:
+    - just lint
+
+test:
+  extends: .node
+  stage: lint-and-test
+  script:
+    - just test
