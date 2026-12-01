@@ -23,7 +23,7 @@ just onboard ~/code/my-project
 
 This installs ADLC, runs `just doctor`, then lists every gap between the project and the ADLC layout, justfile recipes, and CI stages. Ask your agent to run the `onboard-project` skill to plan and migrate the gaps. Run `just verify ~/code/my-project` to recheck.
 
-`just doctor` checks the tools the project needs (based on what it contains), whether Docker is running, whether `glab` is signed in, and which placeholders are still unanswered.
+`just doctor` checks the tools the project needs (based on what it contains), whether Docker is running, whether the code host's CLI (`gh` for GitHub, `glab` for GitLab) is installed and signed in, and which placeholders are still unanswered.
 
 ## First run
 
@@ -34,7 +34,7 @@ Some settings differ between teams, so they ship as `{{ask: ...}}` placeholders.
 A Linear admin does this once per team:
 
 1. Add the statuses and labels listed in [project-tracking.md](../policies/project-tracking.md). Put Ready for Agent in the Unstarted category, and Needs Input in Started.
-2. Turn on the GitLab integration so merged PRs move issues to Done.
+2. Turn on Linear's GitHub or GitLab integration, whichever hosts your code, so merged PRs move issues to Done.
 
 Before moving an issue to Ready for Agent, make sure it has:
 

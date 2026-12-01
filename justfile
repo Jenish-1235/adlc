@@ -81,7 +81,14 @@ doctor project=".":
     need git "version control"
     need just "project recipes"
     need gitleaks "secret scanning in the pre-commit hook"
-    [ ! -f .gitlab-ci.yml ] || need glab "GitLab CLI"
+    # The code host comes from origin's host name, as policies/code-host.md describes.
+    host=$(git config --get remote.origin.url | sed -E 's#^[a-z][a-z0-9+.-]*://##; s#^[^@/]*@##; s#[:/].*##' | tr '[:upper:]' '[:lower:]')
+    case "$host" in
+      github.com) cli=gh; need gh "GitHub CLI" ;;
+      gitlab.com | gitlab.*) cli=glab; need glab "GitLab CLI" ;;
+      "") cli=; echo "skipped  code host CLI (no origin remote yet)" ;;
+      *) cli=; echo "unknown  code host $host (ask which one it is)" ;;
+    esac
     [ ! -f go.mod ] || { need go "Go toolchain"; need golangci-lint "Go lint"; need go-arch-lint "Go layer rules"; }
     [ ! -d migrations ] || need squawk "migration lint"
     [ ! -f package.json ] || { need node "JavaScript runtime"; need pnpm "package manager"; }
@@ -93,7 +100,7 @@ doctor project=".":
       have=$(npm_config_manage_package_manager_versions=false pnpm --version | cut -d. -f1)
       if [ -n "$want" ] && [ "$have" -lt "$want" ]; then echo "outdated pnpm $have (project needs $want)"; problems=1; fi
     fi
-    if command -v glab >/dev/null && ! glab auth status >/dev/null 2>&1; then echo "signed out glab (run: glab auth login)"; problems=1; fi
+    if [ -n "$cli" ] && command -v "$cli" >/dev/null && ! "$cli" auth status --hostname "$host" >/dev/null 2>&1; then echo "signed out $cli for $host (run: $cli auth login --hostname $host)"; problems=1; fi
     if [ -f deploy/local/docker-compose.yml ] && command -v docker >/dev/null && ! docker info >/dev/null 2>&1; then echo "stopped  docker (start Docker)"; problems=1; fi
     if [ -e .adlc ]; then (cd .adlc && just pending) || problems=1; fi
     exit $problems

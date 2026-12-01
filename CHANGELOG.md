@@ -26,3 +26,4 @@ Append-only. Read the sections after your pinned version before moving the pin.
 - `just doctor` checks for uv in projects with a `pyproject.toml`.
 - Each project's local services run as their own compose project, named after the project folder, so two projects' `just up` no longer share containers or data.
 - `open-pr`, `address-review` and `debug-ci` work on GitHub and GitLab, with the `gh` and `glab` command for each step. `policies/code-host.md` finds the code host from the host name in `origin` (github.com, gitlab.com, or self-hosted `gitlab.<domain>`; anything else, ask) and no longer asks which code host the team uses. `policies/ci-cd.md` no longer asks which CI system: it is the code host's, and a project with both CI files keeps them running the same checks.
+- `just doctor` checks `gh` or `glab` by the code host in `origin`, and that it is signed in to that host. Before, it wanted `glab` whenever the project had a `.gitlab-ci.yml`, even on GitHub.
