@@ -26,3 +26,4 @@ Append-only. Read the sections after your pinned version before moving the pin.
 - `just doctor` checks for uv in projects with a `pyproject.toml`.
 - Each project's local services run as their own compose project, named after the project folder, so two projects' `just up` no longer share containers or data.
 - `nextjs` and `react-vite`: Vitest skips the `.adlc` link, so `just test` (and the pre-commit hook) no longer runs ADLC's own template tests and fails.
+- `event-driven-golang`: `just setup` and `just lint` pass on a fresh copy. Terraform and migration steps run only when there are `.tf` or migration files, as in the other templates, and both commands have package comments.
