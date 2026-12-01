@@ -9,7 +9,7 @@ description: Verify a project against the ADLC layout, justfile recipes, and CI 
 
 - **Layout:** the closest template in `.adlc/templates/`.
 - **justfile:** the standard recipes in the shell policy.
-- **CI:** `.gitlab-ci.yml` declares the stages below, in order, and includes `.gitlab/*.yml`. CI jobs live in `.gitlab/ci.yml`.
+- **CI:** `.gitlab-ci.yml` declares the stages below, in order, and includes each `.gitlab/*.yml` file that has jobs (GitLab rejects an included file with none). CI jobs live in `.gitlab/ci.yml`. `.github/workflows/ci.yml` runs the same `lint-and-test` checks on GitHub.
 
 ## CI stages
 
