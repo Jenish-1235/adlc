@@ -1,6 +1,6 @@
 import react from "@vitejs/plugin-react"
 import { loadEnv } from "vite"
-import { defineConfig } from "vitest/config"
+import { configDefaults, defineConfig } from "vitest/config"
 
 export default defineConfig(({ mode }) => {
   // Hostnames allowed to load the dev server besides localhost, e.g. when it runs
@@ -15,5 +15,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
     server: { allowedHosts },
+    // .adlc links to the ADLC repo, whose templates have their own tests.
+    test: { exclude: [...configDefaults.exclude, ".adlc/**"] },
   }
 })
